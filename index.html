@@ -1,0 +1,1521 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#080817">
+<title>NEON BEAT PRO</title>
+
+<style>
+:root {
+  --cyan:#00f5ff;
+  --pink:#ff3d9a;
+  --purple:#a855f7;
+  --green:#00ffad;
+  --bg:#080817;
+  --panel:rgba(20,20,43,.88);
+}
+
+* {
+  box-sizing:border-box;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body {
+  margin:0;
+  min-height:100vh;
+  color:#f7f7ff;
+  font-family:Arial,"Noto Sans KR",sans-serif;
+  background:radial-gradient(ellipse at 50% -10%,#29295d,#11112b 38%,#080817 75%);
+}
+
+button,input,select {font:inherit}
+button {border:0;cursor:pointer}
+
+header {
+  text-align:center;
+  padding:30px 12px 20px;
+}
+
+.logo {
+  font-size:clamp(29px,5vw,45px);
+  font-weight:1000;
+  letter-spacing:.2em;
+  color:var(--cyan);
+  text-shadow:0 0 15px #00f5ff99;
+}
+
+.subtitle {
+  color:#9999bd;
+  letter-spacing:.3em;
+  font-size:10px;
+  margin-top:9px;
+}
+
+.container {
+  width:min(94%,960px);
+  margin:12px auto 40px;
+}
+
+.screen {display:none}
+.screen.active {display:block}
+
+.panel {
+  background:var(--panel);
+  border:1px solid #44446d;
+  border-radius:20px;
+  padding:22px;
+  margin-bottom:17px;
+  box-shadow:0 18px 55px #0005;
+}
+
+h2 {
+  margin:0 0 17px;
+  color:var(--cyan);
+  font-size:15px;
+}
+
+.section-title {
+  color:#aaaad0;
+  font-size:12px;
+  margin:20px 0 10px;
+}
+
+input[type=file],select,input[type=number] {
+  width:100%;
+  padding:12px;
+  border:1px solid #49496f;
+  border-radius:11px;
+  background:#22223f;
+  color:white;
+}
+
+.note-info {
+  color:#9292b5;
+  font-size:12px;
+  line-height:1.75;
+}
+
+.settings {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:14px;
+}
+
+.setting label {
+  display:block;
+  color:#aaaad0;
+  font-size:12px;
+  margin-bottom:8px;
+}
+
+.start-button {
+  width:100%;
+  margin-top:22px;
+  padding:17px;
+  border-radius:13px;
+  font-weight:900;
+  color:#080817;
+  background:linear-gradient(100deg,var(--cyan),#8c65ff 58%,var(--pink));
+}
+
+.start-button:disabled {
+  opacity:.55;
+  cursor:wait;
+}
+
+.secondary {
+  color:white;
+  background:#303052;
+  border:1px solid #505078;
+  border-radius:11px;
+  padding:12px 19px;
+  font-weight:800;
+}
+
+#recordList {display:grid;gap:7px}
+
+.record-row {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:7px 2px;
+  border-bottom:1px solid #ffffff12;
+}
+
+.record-row span:last-child {
+  color:var(--cyan);
+  font-weight:800;
+}
+
+.game-top {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:9px;
+  margin-bottom:12px;
+}
+
+.game-stat {
+  text-align:center;
+  padding:11px 8px;
+  border-radius:13px;
+  background:#222242;
+  border:1px solid #414164;
+}
+
+.game-stat small {
+  display:block;
+  color:#9999bd;
+  font-size:10px;
+}
+
+.game-stat strong {
+  display:block;
+  margin-top:5px;
+  font-size:20px;
+}
+
+#score {color:var(--cyan)}
+#combo {color:var(--pink)}
+#accuracy {color:var(--green)}
+
+.progress {
+  height:6px;
+  margin:13px 0 15px;
+  border-radius:20px;
+  overflow:hidden;
+  background:#272744;
+}
+
+#progressBar {
+  width:0;
+  height:100%;
+  background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));
+}
+
+#gameArea {
+  position:relative;
+  isolation:isolate;
+  width:100%;
+  max-width:590px;
+  height:min(68vh,690px);
+  min-height:440px;
+  margin:auto;
+  overflow:hidden;
+  border:1px solid #50507d;
+  border-radius:19px;
+  background:linear-gradient(180deg,#11112b,#101027 56%,#17152f);
+  box-shadow:0 0 42px #00eaff18,inset 0 0 65px #0008;
+}
+
+#lanes {
+  position:absolute;
+  inset:0;
+  display:flex;
+}
+
+.lane {
+  position:relative;
+  flex:1;
+  min-width:0;
+  border-left:1px solid #ffffff16;
+  overflow:hidden;
+}
+
+.lane:first-child {border-left:0}
+.lane:nth-child(odd) {background:#ffffff04}
+
+.lane.flash {
+  background:linear-gradient(180deg,#ffffff22,transparent 58%);
+}
+
+/* 일반 노트 */
+
+.note {
+  position:absolute;
+  z-index:3;
+  top:0;
+  left:13%;
+  width:74%;
+  height:19px;
+  border-radius:8px;
+  border:1px solid #ffffff9c;
+  box-shadow:0 0 9px currentColor,0 0 22px currentColor;
+  will-change:transform;
+}
+
+/* 장타: 처음부터 전체 길이가 고정된 막대 */
+
+.note.long-note {
+  height:var(--long-height);
+  border-radius:7px;
+  border:1px solid #ffffffbb;
+  box-shadow:0 0 10px currentColor,0 0 24px currentColor;
+  opacity:.98;
+  overflow:hidden;
+}
+
+/* 장타 내부 광택 */
+
+.note.long-note::after {
+  content:"";
+  position:absolute;
+  left:9%;
+  right:9%;
+  top:3px;
+  bottom:3px;
+  border-radius:4px;
+  background:linear-gradient(
+    180deg,
+    #ffffffa0 0%,
+    #ffffff30 35%,
+    #ffffff18 100%
+  );
+  pointer-events:none;
+}
+
+/* 장타의 머리 부분 */
+
+.note.long-note::before {
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:19px;
+  border-top:2px solid #ffffff;
+  background:linear-gradient(
+    180deg,
+    #ffffff80,
+    currentColor
+  );
+  box-shadow:0 0 12px currentColor;
+  z-index:2;
+  pointer-events:none;
+}
+
+.hit-line {
+  position:absolute;
+  z-index:4;
+  left:0;
+  right:0;
+  bottom:105px;
+  height:3px;
+  background:var(--cyan);
+  box-shadow:0 0 7px var(--cyan),0 0 18px #00f5ff9c;
+  pointer-events:none;
+}
+
+.hit-line::before,.hit-line::after {
+  content:"";
+  position:absolute;
+  top:-4px;
+  width:10px;
+  height:11px;
+  border-radius:3px;
+  background:white;
+  box-shadow:0 0 10px var(--cyan);
+}
+
+.hit-line::before {left:0}
+.hit-line::after {right:0}
+
+#keys {
+  position:absolute;
+  z-index:5;
+  left:0;
+  right:0;
+  bottom:11px;
+  display:flex;
+  gap:6px;
+  padding:0 7px;
+}
+
+.key {
+  flex:1;
+  height:72px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:11px;
+  color:white;
+  font-size:23px;
+  font-weight:1000;
+  border:1px solid #ffffff55;
+  opacity:.9;
+  touch-action:none;
+}
+
+.key:nth-child(1) {background:linear-gradient(145deg,#f64c91,#9d2458)}
+.key:nth-child(2) {background:linear-gradient(145deg,#21baff,#17609c)}
+.key:nth-child(3) {background:linear-gradient(145deg,#aa67fa,#6233a2)}
+.key:nth-child(4) {background:linear-gradient(145deg,#13dba3,#087f68)}
+
+.key.pressed {
+  transform:translateY(3px) scale(.97);
+  filter:brightness(1.5);
+}
+
+#judgement {
+  position:absolute;
+  z-index:7;
+  left:0;
+  right:0;
+  bottom:192px;
+  text-align:center;
+  font-size:clamp(24px,5vw,34px);
+  font-weight:1000;
+  pointer-events:none;
+  text-shadow:0 0 10px currentColor,0 0 25px currentColor;
+}
+
+#judgement.pop {animation:judgePop .36s ease-out}
+
+@keyframes judgePop {
+  0% {transform:scale(.55);opacity:0}
+  35% {transform:scale(1.2);opacity:1}
+  100% {transform:scale(1);opacity:0}
+}
+
+#gameOverlay {
+  display:none;
+  position:absolute;
+  z-index:10;
+  inset:0;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:9px;
+  background:#080817d9;
+  text-align:center;
+}
+
+#gameOverlay.visible {display:flex}
+
+#gameOverlay strong {
+  color:var(--cyan);
+  font-size:45px;
+}
+
+#gameOverlay span {
+  color:#b8b8d4;
+  font-size:12px;
+}
+
+.game-controls {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:14px 0 0;
+}
+
+#resultGrade {
+  font-size:90px;
+  font-weight:1000;
+  color:var(--cyan);
+  text-shadow:0 0 25px #00f5ff99;
+}
+
+#resultSong {color:#b4b4d6}
+
+.result-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+  margin:23px 0;
+}
+
+.result-box {
+  padding:17px;
+  border:1px solid #424264;
+  border-radius:14px;
+  background:#252545;
+}
+
+.result-box small {
+  display:block;
+  color:#a7a7c7;
+  font-size:11px;
+  margin-bottom:8px;
+}
+
+.result-box strong {font-size:23px}
+
+#resultDetails {
+  color:#c7c7df;
+  line-height:1.9;
+  font-size:13px;
+}
+
+#resultDetails .result-highlight {
+  color:var(--cyan);
+  font-weight:800;
+}
+
+footer {
+  text-align:center;
+  padding:22px;
+  color:#666687;
+  font-size:10px;
+}
+
+@media(max-width:560px) {
+  .panel {padding:16px}
+  .game-top {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gameArea {height:64vh;min-height:420px}
+  .key {height:65px}
+  .hit-line {bottom:98px}
+  #keys {bottom:9px}
+  #judgement {bottom:178px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">NEON BEAT</div>
+  <div class="subtitle">RHYTHM GAME EXPERIENCE</div>
+</header>
+
+<main class="container">
+
+<section id="menuScreen" class="screen active">
+
+  <div class="panel">
+    <h2>♫ SELECT MUSIC</h2>
+    <div class="section-title">나만의 음악 추가</div>
+    <input type="file" id="musicUpload" accept="audio/*">
+    <p class="note-info" id="uploadInfo">
+      MP3, WAV 등 오디오 파일을 선택하세요.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>⚙ GAME SETTINGS</h2>
+
+    <div class="settings">
+
+      <div class="setting">
+        <label for="difficulty">난이도</label>
+        <select id="difficulty">
+          <option value="easy">EASY</option>
+          <option value="normal" selected>NORMAL</option>
+          <option value="hard">HARD</option>
+          <option value="expert">EXPERT</option>
+        </select>
+      </div>
+
+      <div class="setting">
+        <label for="duration">플레이 시간</label>
+        <select id="duration">
+          <option value="30">30초</option>
+          <option value="60" selected>60초</option>
+          <option value="90">90초</option>
+          <option value="0">전체 곡</option>
+        </select>
+      </div>
+
+      <div class="setting">
+        <label for="noteSpeed">노트 속도</label>
+        <select id="noteSpeed">
+          <option value="0.8">느리게</option>
+          <option value="1" selected>보통</option>
+          <option value="1.3">빠르게</option>
+          <option value="1.6">매우 빠르게</option>
+        </select>
+      </div>
+
+      <div class="setting">
+        <label for="customBpm">음악 BPM</label>
+        <input id="customBpm" type="number" min="60" max="240" value="120">
+      </div>
+
+    </div>
+
+    <button class="start-button" id="startButton">GAME START ▶</button>
+  </div>
+
+  <div class="panel">
+    <h2>🏆 MY RECORD</h2>
+    <div id="recordList" class="note-info">아직 기록이 없습니다.</div>
+  </div>
+
+</section>
+
+<section id="gameScreen" class="screen">
+
+  <div class="game-top">
+    <div class="game-stat"><small>SCORE</small><strong id="score">0</strong></div>
+    <div class="game-stat"><small>COMBO</small><strong id="combo">0</strong></div>
+    <div class="game-stat"><small>ACCURACY</small><strong id="accuracy">100%</strong></div>
+    <div class="game-stat"><small>TIME LEFT</small><strong id="time">0:00</strong></div>
+  </div>
+
+  <div class="progress"><div id="progressBar"></div></div>
+
+  <div id="gameArea">
+
+    <div id="lanes">
+      <div class="lane"></div>
+      <div class="lane"></div>
+      <div class="lane"></div>
+      <div class="lane"></div>
+    </div>
+
+    <div id="judgement"></div>
+    <div class="hit-line"></div>
+
+    <div id="keys">
+      <button class="key" type="button" data-lane="0">D</button>
+      <button class="key" type="button" data-lane="1">F</button>
+      <button class="key" type="button" data-lane="2">J</button>
+      <button class="key" type="button" data-lane="3">K</button>
+    </div>
+
+    <div id="gameOverlay">
+      <strong id="overlayTitle">PAUSED</strong>
+      <span id="overlaySub">SPACE 또는 재개 버튼을 눌러 계속하기</span>
+    </div>
+
+  </div>
+
+  <div class="game-controls">
+    <button class="secondary" id="pauseButton">Ⅱ PAUSE</button>
+    <button class="secondary" id="quitButton">EXIT</button>
+  </div>
+
+  <p class="note-info" style="text-align:center">
+    키보드 D · F · J · K / SPACE 일시정지
+  </p>
+
+</section>
+
+<section id="resultScreen" class="screen">
+
+  <div class="panel" style="text-align:center">
+    <h2>RESULT</h2>
+    <div id="resultGrade">A</div>
+    <h3 id="resultSong">SONG</h3>
+
+    <div class="result-grid">
+      <div class="result-box"><small>최종 점수</small><strong id="finalScore">0</strong></div>
+      <div class="result-box"><small>정확도</small><strong id="finalAccuracy">0%</strong></div>
+      <div class="result-box"><small>최고 콤보</small><strong id="finalCombo">0</strong></div>
+      <div class="result-box"><small>판정 횟수</small><strong id="finalCount">0</strong></div>
+    </div>
+
+    <div id="resultDetails"></div>
+
+    <button class="start-button" id="againButton">다시 플레이</button>
+    <button class="secondary" id="homeButton" style="width:100%;margin-top:10px">메인 화면</button>
+  </div>
+
+</section>
+
+</main>
+
+<footer>NEON BEAT PRO · RHYTHM EXPERIENCE</footer>
+
+<audio id="audio" preload="auto"></audio>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+
+const audio = $('audio');
+const lanes = [...document.querySelectorAll('.lane')];
+const keys = [...document.querySelectorAll('.key')];
+
+const COLORS = ['#ff3d9a','#00c8ff','#a855f7','#00ffad'];
+
+const DIFFICULTY = {
+  easy:{stepBeats:2,chordChance:0,offset:180,name:'EASY'},
+  normal:{stepBeats:1,chordChance:0,offset:150,name:'NORMAL'},
+  hard:{stepBeats:.5,chordChance:.18,offset:120,name:'HARD'},
+  expert:{stepBeats:.5,chordChance:.42,offset:100,name:'EXPERT'}
+};
+
+const keyMap = {d:0,f:1,j:2,k:3};
+
+let customSong = null;
+let notes = [];
+let pressedLanes = new Set();
+
+let score = 0;
+let combo = 0;
+let maxCombo = 0;
+
+let perfect = 0;
+let great = 0;
+let good = 0;
+let miss = 0;
+
+let running = false;
+let paused = false;
+let starting = false;
+
+let duration = 60;
+let noteSpeed = 1;
+let difficulty = 'normal';
+
+let animationId = null;
+let travelTime = 1700;
+let gameEndMs = 0;
+let lastJudgementTimer = null;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+/* 음악 업로드 */
+
+$('musicUpload').addEventListener('change',event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  const valid = file.type.startsWith('audio/') ||
+    /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(file.name);
+
+  if (!valid) {
+    alert('오디오 파일을 선택해 주세요.');
+    event.target.value = '';
+    return;
+  }
+
+  if (customSong?.url) URL.revokeObjectURL(customSong.url);
+
+  customSong = {
+    name:file.name,
+    url:URL.createObjectURL(file)
+  };
+
+  $('uploadInfo').textContent = `선택한 음악: ${file.name}`;
+});
+
+/* 기록 */
+
+function getRecords() {
+  try {
+    const data = JSON.parse(localStorage.getItem('neonBeatRecords') || '{}');
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveRecord() {
+  try {
+    const records = getRecords();
+    const id = customSong.name;
+    const previous = Number(records[id]) || 0;
+    if (score > previous) records[id] = score;
+    localStorage.setItem('neonBeatRecords',JSON.stringify(records));
+  } catch(error) {
+    console.warn(error);
+  }
+}
+
+function renderRecords() {
+  const target = $('recordList');
+  target.replaceChildren();
+
+  const entries = Object.entries(getRecords())
+    .sort((a,b) => Number(b[1])-Number(a[1]))
+    .slice(0,10);
+
+  if (!entries.length) {
+    target.textContent = '아직 기록이 없습니다.';
+    return;
+  }
+
+  entries.forEach(([name,value],index) => {
+    const row = document.createElement('div');
+    row.className = 'record-row';
+
+    const label = document.createElement('span');
+    label.textContent = `${index+1}. ${name}`;
+
+    const points = document.createElement('span');
+    points.textContent = `${Number(value).toLocaleString()}점`;
+
+    row.append(label,points);
+    target.appendChild(row);
+  });
+}
+
+renderRecords();
+
+/* 오디오 로딩 */
+
+function waitForAudioReady(timeoutMs = 12000) {
+  return new Promise((resolve,reject) => {
+    if (audio.readyState >= 3 && Number.isFinite(audio.duration)) {
+      resolve();
+      return;
+    }
+
+    let settled = false;
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      audio.removeEventListener('canplay',onReady);
+      audio.removeEventListener('error',onError);
+    };
+
+    const finish = (callback,value) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      callback(value);
+    };
+
+    const onReady = () => finish(resolve);
+    const onError = () => finish(reject,new Error('오디오 파일을 불러오지 못했습니다.'));
+
+    const timer = setTimeout(() => {
+      finish(reject,new Error('음악 로딩 시간이 초과되었습니다.'));
+    },timeoutMs);
+
+    audio.addEventListener('canplay',onReady);
+    audio.addEventListener('error',onError);
+
+    if (audio.readyState >= 3 && Number.isFinite(audio.duration)) {
+      finish(resolve);
+    }
+  });
+}
+
+/* 초기화 */
+
+function removeNote(note) {
+  if (note.element) {
+    note.element.remove();
+    note.element = null;
+  }
+}
+
+function resetGameState() {
+  notes.forEach(removeNote);
+  notes = [];
+
+  pressedLanes.clear();
+
+  score = 0;
+  combo = 0;
+  maxCombo = 0;
+
+  perfect = 0;
+  great = 0;
+  good = 0;
+  miss = 0;
+
+  running = false;
+  paused = false;
+
+  if (animationId !== null) cancelAnimationFrame(animationId);
+  animationId = null;
+
+  keys.forEach(key => key.classList.remove('pressed'));
+  lanes.forEach(lane => lane.classList.remove('flash'));
+
+  $('pauseButton').textContent = 'Ⅱ PAUSE';
+  $('gameOverlay').classList.remove('visible');
+  $('judgement').textContent = '';
+  $('judgement').classList.remove('pop');
+  $('progressBar').style.width = '0%';
+
+  updateStats();
+}
+
+/* 게임 시작 */
+
+$('startButton').addEventListener('click',startGame);
+$('againButton').addEventListener('click',startGame);
+
+async function startGame() {
+  if (starting) return;
+
+  if (!customSong) {
+    alert('먼저 음악 파일을 업로드해 주세요.');
+    return;
+  }
+
+  starting = true;
+  $('startButton').disabled = true;
+  $('startButton').textContent = 'LOADING MUSIC...';
+
+  resetGameState();
+
+  difficulty = $('difficulty').value;
+  duration = Number($('duration').value);
+  noteSpeed = Number($('noteSpeed').value);
+  travelTime = 1700 / noteSpeed;
+
+  const bpm = Number($('customBpm').value);
+
+  if (!Number.isFinite(bpm) || bpm < 60 || bpm > 240) {
+    alert('BPM은 60부터 240 사이로 입력해 주세요.');
+    restoreStartButton();
+    return;
+  }
+
+  try {
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+
+    audio.src = customSong.url;
+    audio.load();
+
+    await waitForAudioReady();
+
+    audio.currentTime = 0;
+
+    gameEndMs = duration === 0
+      ? audio.duration * 1000
+      : Math.min(duration * 1000,audio.duration * 1000);
+
+    if (!Number.isFinite(gameEndMs) || gameEndMs < 3000) {
+      throw new Error('음악 길이를 확인할 수 없습니다.');
+    }
+
+    createBeatMap(bpm,gameEndMs);
+
+    showScreen('gameScreen');
+
+    await audio.play();
+
+    running = true;
+    paused = false;
+
+    updateStats();
+    updateProgress();
+    loop();
+
+  } catch(error) {
+    console.error(error);
+    showScreen('menuScreen');
+    alert(`음악을 재생할 수 없습니다.\n${error.message}`);
+  } finally {
+    restoreStartButton();
+  }
+}
+
+function restoreStartButton() {
+  starting = false;
+  $('startButton').disabled = false;
+  $('startButton').textContent = 'GAME START ▶';
+}
+
+/* 노트 생성 */
+
+function createBeatMap(bpm,totalMs) {
+  notes = [];
+
+  const beatInterval = 60000 / bpm;
+  const setting = DIFFICULTY[difficulty];
+  const interval = beatInterval * setting.stepBeats;
+
+  let previousLane = -1;
+
+  const firstHitTime =
+    Math.ceil((travelTime + 220) / interval) * interval;
+
+  // 마지막 장타의 꼬리까지 게임 안에서 처리되도록 여유 확보
+  const maximumLongDuration = beatInterval * 4;
+
+  const lastSafeTime =
+    totalMs - Math.max(
+      1200,
+      setting.offset + 700 + maximumLongDuration
+    );
+
+  for (let time = firstHitTime; time <= lastSafeTime; time += interval) {
+    let lane = Math.floor(Math.random()*4);
+
+    if (lane === previousLane) {
+      lane = (lane + 1 + Math.floor(Math.random()*3)) % 4;
+    }
+
+    previousLane = lane;
+
+    const isLong = Math.random() < 0.18;
+
+    const longDuration = isLong
+      ? beatInterval * (2 + Math.floor(Math.random()*3))
+      : 0;
+
+    notes.push({
+      time,
+      endTime:time+longDuration,
+      duration:longDuration,
+      spawnAt:time-travelTime,
+      lane,
+      isLong,
+      hit:false,
+      missed:false,
+      holding:false,
+      completed:false,
+      element:null
+    });
+
+    if (!isLong && setting.chordChance > 0 &&
+        Math.random() < setting.chordChance) {
+      const secondLane = (lane+2)%4;
+
+      notes.push({
+        time,
+        endTime:time,
+        duration:0,
+        spawnAt:time-travelTime,
+        lane:secondLane,
+        isLong:false,
+        hit:false,
+        missed:false,
+        holding:false,
+        completed:false,
+        element:null
+      });
+    }
+  }
+
+  notes.sort((a,b) => a.time-b.time);
+}
+
+/* 판정선 위치 */
+
+function getHitLineTargetTop() {
+  const noteHeight = 19;
+  const laneRect = lanes[0].getBoundingClientRect();
+  const lineRect = document.querySelector('.hit-line').getBoundingClientRect();
+
+  return Math.max(
+    0,
+    lineRect.top-laneRect.top+lineRect.height/2-noteHeight/2
+  );
+}
+
+/* 노트 화면 표시 */
+
+function spawnNote(note) {
+  if (note.element) return;
+
+  const element = document.createElement('div');
+
+  element.className = note.isLong ? 'note long-note' : 'note';
+  element.style.color = COLORS[note.lane];
+
+  element.style.background =
+    `linear-gradient(180deg,#ffffffb8 0%,${COLORS[note.lane]} 38%,${COLORS[note.lane]} 100%)`;
+
+  if (note.isLong) {
+    /*
+      장타 길이 계산.
+
+      일반 노트 속도에 맞춰 장타 전체 길이를 계산하고,
+      머리가 판정선에 도달한 뒤 duration만큼 이동하면
+      꼬리가 판정선에 도달하도록 한다.
+
+      장타의 길이는 생성 순간부터 고정된다.
+    */
+
+    const targetTop = getHitLineTargetTop();
+
+    const longSpeed =
+      targetTop / (travelTime + note.duration);
+
+    const longHeight =
+      19 + note.duration * longSpeed;
+
+    note.longSpeed = longSpeed;
+    note.longHeight = longHeight;
+
+    element.style.setProperty(
+      '--long-height',
+      `${longHeight}px`
+    );
+
+    element.style.height = `${longHeight}px`;
+  }
+
+  lanes[note.lane].appendChild(element);
+  note.element = element;
+}
+
+/* 게임 루프 */
+
+function loop() {
+  if (!running || paused) return;
+
+  const currentTime = audio.currentTime*1000;
+  const targetTop = getHitLineTargetTop();
+  const setting = DIFFICULTY[difficulty];
+
+  for (const note of notes) {
+    if (note.missed || note.completed) continue;
+
+    // 장타를 끝까지 누르고 있으면 자동 성공
+    if (
+      note.isLong &&
+      note.holding &&
+      pressedLanes.has(note.lane) &&
+      currentTime >= note.endTime
+    ) {
+      note.holding = false;
+      note.completed = true;
+      score += 200;
+      removeNote(note);
+      showJudgement('PERFECT','#00f5ff');
+      continue;
+    }
+
+    // 장타를 너무 일찍 놓았을 때
+    if (
+      note.isLong &&
+      note.holding &&
+      !pressedLanes.has(note.lane)
+    ) {
+      note.holding = false;
+      note.missed = true;
+      miss++;
+      combo = 0;
+      removeNote(note);
+      showJudgement('MISS','#ff4968');
+      continue;
+    }
+
+    // 시작 판정을 놓친 노트
+    if (
+      !note.hit &&
+      currentTime > note.time + setting.offset + (note.isLong ? 30 : 0)
+    ) {
+      note.missed = true;
+      miss++;
+      combo = 0;
+      removeNote(note);
+      showJudgement('MISS','#ff4968');
+      continue;
+    }
+
+    // 장타 종료 후에도 놓친 경우
+    if (
+      note.isLong &&
+      note.hit &&
+      !note.holding &&
+      !note.completed
+    ) {
+      note.missed = true;
+      miss++;
+      combo = 0;
+      removeNote(note);
+      continue;
+    }
+
+    if (currentTime >= note.spawnAt) {
+      spawnNote(note);
+
+      const elapsed = Math.max(
+        0,
+        currentTime-note.spawnAt
+      );
+
+      let y;
+
+      if (note.isLong) {
+        /*
+          장타는 처음 생성된 순간부터 전체 길이를 유지한다.
+
+          머리가 막대 아래쪽에 있고,
+          막대 전체가 같은 속도로 내려온다.
+          머리가 판정선에 닿은 뒤 duration만큼 지나면
+          꼬리가 판정선을 통과한다.
+        */
+
+        y = elapsed * note.longSpeed;
+
+      } else {
+        const progress = Math.min(
+          1,
+          elapsed/travelTime
+        );
+
+        y = progress*targetTop;
+      }
+
+      note.element.style.transform =
+        `translate3d(0,${y.toFixed(2)}px,0)`;
+    }
+  }
+
+  updateStats();
+  updateProgress();
+
+  if (audio.ended || currentTime >= gameEndMs) {
+    finishGame();
+    return;
+  }
+
+  animationId = requestAnimationFrame(loop);
+}
+
+/* 판정 */
+
+function hit(lane) {
+  if (!running || paused) return;
+
+  const currentTime = audio.currentTime*1000;
+  const windowMs = DIFFICULTY[difficulty].offset;
+
+  let target = null;
+  let bestDifference = Infinity;
+
+  for (const note of notes) {
+    if (
+      note.hit ||
+      note.missed ||
+      note.completed ||
+      note.lane !== lane
+    ) continue;
+
+    const difference = Math.abs(note.time-currentTime);
+
+    if (difference < bestDifference) {
+      bestDifference = difference;
+      target = note;
+    }
+  }
+
+  const allowedWindow = target?.isLong
+    ? windowMs+30
+    : windowMs;
+
+  if (!target || bestDifference > allowedWindow) {
+    combo = 0;
+    showJudgement('EMPTY','#ff4968');
+    updateStats();
+    return;
+  }
+
+  target.hit = true;
+
+  if (target.isLong) {
+    target.holding = true;
+
+    if (bestDifference <= 65) {
+      perfect++;
+      score += 300;
+      showJudgement('PERFECT','#00f5ff');
+    } else if (bestDifference <= 110) {
+      great++;
+      score += 200;
+      showJudgement('GREAT','#00ffad');
+    } else {
+      good++;
+      score += 100;
+      showJudgement('GOOD','#ffd166');
+    }
+
+  } else {
+    if (bestDifference <= 45) {
+      perfect++;
+      score += 300;
+      showJudgement('PERFECT','#00f5ff');
+    } else if (bestDifference <= 90) {
+      great++;
+      score += 200;
+      showJudgement('GREAT','#00ffad');
+    } else {
+      good++;
+      score += 100;
+      showJudgement('GOOD','#ffd166');
+    }
+
+    target.completed = true;
+    removeNote(target);
+  }
+
+  combo++;
+  maxCombo = Math.max(maxCombo,combo);
+
+  lanes[lane].classList.add('flash');
+
+  setTimeout(() => lanes[lane].classList.remove('flash'),90);
+
+  updateStats();
+}
+
+/* 키 놓기 */
+
+function setKeyPressed(lane,pressed) {
+  if (!keys[lane]) return;
+
+  keys[lane].classList.toggle('pressed',pressed);
+
+  if (pressed) {
+    pressedLanes.add(lane);
+  } else {
+    pressedLanes.delete(lane);
+  }
+}
+
+function releaseLane(lane) {
+  setKeyPressed(lane,false);
+
+  const currentTime = audio.currentTime*1000;
+
+  for (const note of notes) {
+    if (
+      !note.isLong ||
+      !note.holding ||
+      note.lane !== lane
+    ) continue;
+
+    // 꼬리가 판정선에 도달하기 100ms 전부터 놓기 허용
+    if (currentTime >= note.endTime-100) {
+      note.holding = false;
+      note.completed = true;
+      score += 200;
+      removeNote(note);
+      showJudgement('PERFECT','#00f5ff');
+    } else {
+      note.holding = false;
+      note.missed = true;
+      miss++;
+      combo = 0;
+      removeNote(note);
+      showJudgement('MISS','#ff4968');
+    }
+  }
+
+  updateStats();
+}
+
+/* 판정 효과 */
+
+function showJudgement(label,color) {
+  const element = $('judgement');
+
+  element.textContent = label;
+  element.style.color = color;
+
+  element.classList.remove('pop');
+  void element.offsetWidth;
+  element.classList.add('pop');
+
+  if (lastJudgementTimer) clearTimeout(lastJudgementTimer);
+
+  lastJudgementTimer = setTimeout(() => {
+    element.classList.remove('pop');
+  },400);
+}
+
+/* 점수와 정확도 */
+
+function getAccuracy() {
+  const total = perfect+great+good+miss;
+
+  return total === 0
+    ? 100
+    : (perfect*100+great*70+good*40)/(total*100)*100;
+}
+
+function updateStats() {
+  $('score').textContent = score.toLocaleString();
+  $('combo').textContent = combo.toLocaleString();
+  $('accuracy').textContent = `${getAccuracy().toFixed(1)}%`;
+}
+
+/* 진행 표시 */
+
+function updateProgress() {
+  const current = audio.currentTime || 0;
+  const total = gameEndMs/1000;
+
+  const percent = total > 0
+    ? Math.min(100,current/total*100)
+    : 0;
+
+  $('progressBar').style.width = `${percent}%`;
+
+  const remaining = Math.max(0,total-current);
+
+  $('time').textContent =
+    `${Math.floor(remaining/60)}:${String(Math.floor(remaining%60)).padStart(2,'0')}`;
+}
+
+/* 키보드 */
+
+document.addEventListener('keydown',event => {
+  if (event.repeat) return;
+
+  const active = document.activeElement;
+
+  if (active && ['INPUT','SELECT','TEXTAREA'].includes(active.tagName)) {
+    return;
+  }
+
+  const key = event.key.toLowerCase();
+
+  if (Object.prototype.hasOwnProperty.call(keyMap,key)) {
+    const lane = keyMap[key];
+    hit(lane);
+    setKeyPressed(lane,true);
+  }
+
+  if (event.code === 'Space' &&
+      $('gameScreen').classList.contains('active')) {
+    event.preventDefault();
+    togglePause();
+  }
+});
+
+document.addEventListener('keyup',event => {
+  const key = event.key.toLowerCase();
+
+  if (Object.prototype.hasOwnProperty.call(keyMap,key)) {
+    releaseLane(keyMap[key]);
+  }
+});
+
+/* 터치 */
+
+keys.forEach((key,index) => {
+  key.addEventListener('pointerdown',event => {
+    event.preventDefault();
+    key.setPointerCapture(event.pointerId);
+    hit(index);
+    setKeyPressed(index,true);
+  });
+
+  key.addEventListener('pointerup',() => releaseLane(index));
+  key.addEventListener('pointercancel',() => releaseLane(index));
+});
+
+/* 일시정지 */
+
+$('pauseButton').addEventListener('click',togglePause);
+
+async function togglePause() {
+  if (!running) return;
+
+  if (!paused) {
+    paused = true;
+    audio.pause();
+
+    if (animationId !== null) cancelAnimationFrame(animationId);
+    animationId = null;
+
+    $('pauseButton').textContent = '▶ RESUME';
+    $('overlayTitle').textContent = 'PAUSED';
+    $('gameOverlay').classList.add('visible');
+
+  } else {
+    try {
+      await audio.play();
+
+      paused = false;
+      $('pauseButton').textContent = 'Ⅱ PAUSE';
+      $('gameOverlay').classList.remove('visible');
+
+      loop();
+    } catch(error) {
+      alert('음악을 다시 재생하지 못했습니다.');
+    }
+  }
+}
+
+/* 종료 */
+
+$('quitButton').addEventListener('click',() => {
+  if (confirm('게임을 종료하고 메인 화면으로 돌아갈까요?')) {
+    stopToMenu();
+  }
+});
+
+function stopToMenu() {
+  running = false;
+  paused = false;
+
+  if (animationId !== null) cancelAnimationFrame(animationId);
+  animationId = null;
+
+  audio.pause();
+  audio.currentTime = 0;
+
+  resetGameState();
+  showScreen('menuScreen');
+  renderRecords();
+}
+
+/* 결과 */
+
+function finishGame() {
+  if (!running) return;
+
+  running = false;
+  paused = false;
+
+  if (animationId !== null) cancelAnimationFrame(animationId);
+  animationId = null;
+
+  audio.pause();
+
+  notes.forEach(removeNote);
+
+  const total = perfect+great+good+miss;
+  const accuracy = total === 0 ? 0 : getAccuracy();
+
+  let grade = 'F';
+
+  if (accuracy >= 98) grade = 'S';
+  else if (accuracy >= 93) grade = 'A';
+  else if (accuracy >= 85) grade = 'B';
+  else if (accuracy >= 75) grade = 'C';
+  else if (accuracy >= 60) grade = 'D';
+
+  $('resultGrade').textContent = grade;
+  $('resultSong').textContent = customSong.name;
+
+  $('finalScore').textContent = score.toLocaleString();
+  $('finalAccuracy').textContent = `${accuracy.toFixed(1)}%`;
+  $('finalCombo').textContent = maxCombo.toLocaleString();
+  $('finalCount').textContent = total.toLocaleString();
+
+  $('resultDetails').innerHTML = `
+    <p>PERFECT : <span class="result-highlight">${perfect}</span></p>
+    <p>GREAT : <span class="result-highlight">${great}</span></p>
+    <p>GOOD : <span class="result-highlight">${good}</span></p>
+    <p>MISS : <span class="result-highlight">${miss}</span></p>
+    <p>난이도 : ${DIFFICULTY[difficulty].name}</p>
+  `;
+
+  saveRecord();
+  renderRecords();
+  showScreen('resultScreen');
+}
+
+$('homeButton').addEventListener('click',stopToMenu);
+
+/* 화면 전환 시 자동 일시정지 */
+
+document.addEventListener('visibilitychange',() => {
+  if (document.hidden && running && !paused) {
+    togglePause();
+  }
+});
+
+/* 리소스 정리 */
+
+window.addEventListener('beforeunload',() => {
+  if (customSong?.url) URL.revokeObjectURL(customSong.url);
+});
+</script>
+
+</body>
+</html>
